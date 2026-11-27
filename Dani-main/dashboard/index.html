@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Port Alder: painel de receita</title>
+  <link rel="stylesheet" href="style.css?v=6">
+</head>
+<body>
+  <header class="barra">
+    <a class="marca" href="#geral" aria-label="Port Alder, painel de receita">
+      <span class="marca-texto"><strong>Port Alder</strong><small>painel de receita dos hotéis</small></span>
+    </a>
+    <nav class="abas" role="tablist" aria-label="Seções do painel">
+      <button type="button" role="tab" data-aba="geral" class="ativa">Visão geral</button>
+      <button type="button" role="tab" data-aba="mars">Diária adequada</button>
+      <button type="button" role="tab" data-aba="relacoes">Dados e relações</button>
+      <button type="button" role="tab" data-aba="graficos">Gráficos e análises</button>
+      <button type="button" role="tab" data-aba="calculos">Cálculos</button>
+    </nav>
+    <button id="tema" class="botao-tema" type="button" aria-label="Alternar tema claro ou escuro" title="Tema claro ou escuro">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path class="sol" d="M12 4V2.5M12 21.5V20M4 12H2.5M21.5 12H20M6.3 6.3 5.2 5.2M18.8 18.8l-1.1-1.1M6.3 17.7l-1.1 1.1M18.8 5.2l-1.1 1.1"/><circle class="sol" cx="12" cy="12" r="4"/><path class="lua" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5Z"/></svg>
+    </button>
+  </header>
+
+  <section class="filtros" aria-label="Filtros">
+    <label class="pesquisa">
+      <span>Pesquisar</span>
+      <input id="f-busca" type="search" placeholder="Hotel, categoria, gráfico ou termo" autocomplete="off">
+    </label>
+    <label><span>Ano</span>
+      <select id="f-ano">
+        <option value="todos">2027 e 2028</option>
+        <option value="2027">2027</option>
+        <option value="2028">2028</option>
+      </select>
+    </label>
+    <label><span>Categoria</span>
+      <select id="f-tier"><option value="todos">Todas</option></select>
+    </label>
+    <label><span>Hotel</span>
+      <select id="f-hotel"><option value="todos">Todos</option></select>
+    </label>
+    <button id="limpar" type="button" class="botao-limpar">Limpar filtros</button>
+    <p id="contexto" class="contexto" aria-live="polite"></p>
+  </section>
+
+  <p id="vazio" class="vazio" hidden>Nenhum dado para essa combinação de filtros. Escolha outro hotel ou categoria.</p>
+
+  <main id="conteudo">
+  <div class="aba" data-aba="geral">
+    <section class="abertura" aria-label="Indicadores-chave">
+      <p class="abertura-rotulo">Resultado do período selecionado</p>
+      <h1 id="manchete" class="manchete">Port Alder em números</h1>
+      <div class="kpis">
+        <article class="kpi"><h2>Receita total</h2><p id="k-receita">–</p><span>quartos + extras, US$</span></article>
+        <article class="kpi"><h2>Ocupação</h2><p id="k-ocup">–</p><span>quartos vendidos ÷ disponíveis</span></article>
+        <article class="kpi"><h2>Diária média (ADR)</h2><p id="k-adr">–</p><span>por quarto vendido</span></article>
+        <article class="kpi"><h2>Receita por quarto (RevPAR)</h2><p id="k-revpar">–</p><span>por quarto disponível</span></article>
+        <article class="kpi"><h2>Índice de receita (RGI)</h2><p id="k-rgi">–</p><span id="k-rgi-sub">contra os concorrentes (100 = empate)</span></article>
+        <article class="kpi"><h2>Nota média</h2><p id="k-nota">–</p><span id="k-nota-sub">avaliações de 1 a 5 estrelas</span></article>
+      </div>
+    </section>
+
+    <section class="capitulo">
+      <header class="capitulo-intro">
+        <h2>O ano em Port Alder</h2>
+        <p>Como ocupação, diária e receita por quarto se movem mês a mês. Agosto é o pico em todas as categorias, e o vale vai de novembro a fevereiro.</p>
+      </header>
+      <div class="capitulo-corpo">
+        <article class="cartao">
+          <div class="cartao-topo">
+            <h3 id="t-evolucao">Evolução mensal</h3>
+            <div class="segmentado" role="group" aria-label="Métrica do gráfico">
+              <button type="button" data-metrica="ocup" class="ativo">Ocupação</button>
+              <button type="button" data-metrica="adr">ADR</button>
+              <button type="button" data-metrica="revpar">RevPAR</button>
+            </div>
+          </div>
+          <p class="nota-grafico">Os pontos maiores marcam meses com eventos de demanda (feiras, regata, festival).</p>
+          <div class="area-grafico alto"><canvas id="g-evolucao"></canvas></div>
+        </article>
+      </div>
+    </section>
+
+    <section class="capitulo">
+      <header class="capitulo-intro">
+        <h2>Contra os concorrentes</h2>
+        <p>Cada hotel comparado à média do seu grupo de concorrentes, sempre dentro da mesma categoria. Um índice de 100 é empate.</p>
+      </header>
+      <div class="capitulo-corpo dupla">
+        <article class="cartao">
+          <h3>Quem supera os concorrentes diretos? (RGI)</h3>
+          <p class="nota-grafico">Acima de 100, o hotel fatura mais por quarto que a média do seu grupo de concorrentes.</p>
+          <div class="area-grafico alto"><canvas id="g-rgi"></canvas></div>
+        </article>
+        <article class="cartao">
+          <h3>Mapa de posicionamento: preço × ocupação</h3>
+          <p class="nota-grafico">Índices contra o grupo de concorrentes. As linhas em 100 dividem os quadrantes.</p>
+          <div class="area-grafico alto"><canvas id="g-quadrante"></canvas></div>
+        </article>
+      </div>
+    </section>
+
+    <section class="capitulo">
+      <header class="capitulo-intro">
+        <h2>Preço e voz dos hóspedes</h2>
+        <p>O que aconteceu na semana seguinte a cada decisão de preço, e o que os hóspedes contam nas avaliações.</p>
+      </header>
+      <div class="capitulo-corpo dupla">
+        <article class="cartao">
+          <h3>As decisões de preço funcionaram?</h3>
+          <p class="nota-grafico">Resultado da semana seguinte (RevPAR ±1,5%). É uma observação, não prova de causa.</p>
+          <div class="area-grafico"><canvas id="g-decisoes"></canvas></div>
+        </article>
+        <article class="cartao">
+          <h3>Distribuição das notas</h3>
+          <p class="nota-grafico" id="n-notas">Percentual das avaliações em cada nota.</p>
+          <div class="area-grafico"><canvas id="g-notas"></canvas></div>
+        </article>
+        <article class="cartao largo">
+          <h3>Por que os hóspedes avaliam assim? (cenários)</h3>
+          <p class="nota-grafico">Quantidade de avaliações por motivo. Passe o mouse para ver a nota média e a ação recomendada.</p>
+          <div class="area-grafico alto"><canvas id="g-cenarios"></canvas></div>
+        </article>
+      </div>
+    </section>
+
+    <section class="capitulo">
+      <header class="capitulo-intro">
+        <h2>Hotéis em detalhe</h2>
+        <p>Os números de cada hotel lado a lado. Clique no nome de uma coluna para ordenar; a pesquisa filtra as linhas.</p>
+      </header>
+      <div class="capitulo-corpo">
+        <section class="cartao tabela-cartao" aria-label="Resumo por hotel">
+          <div class="tabela-rolagem">
+            <table id="tabela">
+              <thead>
+                <tr>
+                  <th data-col="nome">Hotel</th>
+                  <th data-col="tier">Categoria</th>
+                  <th data-col="receita" class="num">Receita (US$)</th>
+                  <th data-col="ocup" class="num">Ocupação</th>
+                  <th data-col="adr" class="num">ADR</th>
+                  <th data-col="revpar" class="num">RevPAR</th>
+                  <th data-col="rgi" class="num">RGI</th>
+                  <th data-col="nota" class="num">Nota</th>
+                  <th data-col="ruins" class="num">% 1–2★</th>
+                </tr>
+              </thead>
+              <tbody class="buscavel"></tbody>
+            </table>
+          </div>
+          <p class="sem-resultado" hidden>Nenhum hotel corresponde à pesquisa.</p>
+        </section>
+      </div>
+    </section>
+  </div>
+
+  <!-- ================= Diária adequada (MARS) ================= -->
+  <div class="aba" data-aba="mars" hidden>
+    <header class="pagina-intro"><h1>Diária adequada</h1><p>Quanto cada hotel deveria cobrar por noite (MARS), quanto realmente cobrou e o que fazer com o preço.</p></header>
+    <section class="kpis" aria-label="Resumo da diária adequada">
+      <article class="kpi"><h2>Abaixo do MARS</h2><p id="m-abaixo">–</p><span>hotéis com ADR mais de 2% abaixo</span></article>
+      <article class="kpi"><h2>Dentro da faixa</h2><p id="m-dentro">–</p><span>hotéis entre −2% e +2%</span></article>
+      <article class="kpi"><h2>Acima do MARS</h2><p id="m-acima">–</p><span>hotéis com ADR mais de 2% acima</span></article>
+      <article class="kpi"><h2>Noites fora da faixa ±6%</h2><p id="m-fora">–</p><span id="m-fora-sub">das noites filtradas</span></article>
+    </section>
+
+    <section class="grade">
+      <article class="cartao largo">
+        <h3>Quanto cada hotel cobra acima ou abaixo da diária adequada</h3>
+        <p class="nota-grafico">Diferença entre o ADR cobrado e o MARS (ponderados pelos quartos vendidos). A faixa sombreada é ±2%.</p>
+        <div class="area-grafico alto"><canvas id="g-mars"></canvas></div>
+      </article>
+    </section>
+
+    <section class="cartao tabela-cartao">
+      <h3>Diária adequada e o que fazer, por hotel</h3>
+      <p class="nota-grafico">A recomendação cruza o preço (contra o MARS) com a ocupação contra os concorrentes (MPI).</p>
+      <div class="tabela-rolagem">
+        <table>
+          <thead><tr>
+            <th>Hotel</th><th>Categoria</th><th class="num">ADR cobrado</th><th class="num">MARS adequado</th>
+            <th class="num">Diferença</th><th class="num">MPI</th><th class="num">Noites abaixo / acima ±6%</th><th>O que fazer</th>
+          </tr></thead>
+          <tbody id="t-mars" class="buscavel"></tbody>
+        </table>
+      </div>
+      <p class="sem-resultado" hidden>Nenhum hotel corresponde à pesquisa.</p>
+    </section>
+
+    <section class="cartao tabela-cartao">
+      <h3>Tabela de diária adequada por estação (MARS médio, US$)</h3>
+      <p class="nota-grafico">Referência de preço para cada gerente: média do MARS das noites de cada estação.</p>
+      <div class="tabela-rolagem">
+        <table>
+          <thead><tr><th>Hotel</th><th class="num">Inverno</th><th class="num">Primavera</th><th class="num">Verão</th><th class="num">Outono</th></tr></thead>
+          <tbody id="t-estacao" class="buscavel"></tbody>
+        </table>
+      </div>
+      <p class="sem-resultado" hidden>Nenhum hotel corresponde à pesquisa.</p>
+    </section>
+
+    <section class="cartao tabela-cartao" id="exemplo-mars"></section>
+  </div>
+
+  <!-- ================= Dados e relações ================= -->
+  <div class="aba" data-aba="relacoes" hidden>
+    <header class="pagina-intro"><h1>Dados e relações</h1><p>As sete tabelas do conjunto de dados, como elas se ligam e o banco MySQL montado a partir delas.</p></header>
+    <section class="cartao tabela-cartao">
+      <h3>As 7 tabelas (arquivos JSON)</h3>
+      <p class="nota-grafico">Granularidade = o que uma linha representa. Os ausentes são esperados e explicados no README do dataset.</p>
+      <div class="tabela-rolagem">
+        <table>
+          <thead><tr><th>Tabela</th><th class="num">Linhas</th><th class="num">Colunas</th><th>Uma linha é…</th><th>Ausentes</th></tr></thead>
+          <tbody id="t-tabelas" class="buscavel"></tbody>
+        </table>
+      </div>
+      <p class="sem-resultado" hidden>Nenhuma tabela corresponde à pesquisa.</p>
+    </section>
+    <section class="cartao tabela-cartao">
+      <h3>Onde as tabelas se juntam</h3>
+      <p class="nota-grafico">Verificado no Python: chave única no pai, máximo de filhos por pai e registros órfãos.</p>
+      <div class="tabela-rolagem">
+        <table>
+          <thead><tr><th>Tabela pai</th><th>Tabela filha</th><th>Chave da junção</th><th>Cardinalidade</th><th class="num">Máx. filhos</th><th class="num">Órfãos</th></tr></thead>
+          <tbody id="t-relacoes" class="buscavel"></tbody>
+        </table>
+      </div>
+      <p class="sem-resultado" hidden>Nenhuma relação corresponde à pesquisa.</p>
+    </section>
+    <section class="grade">
+      <figure class="cartao figura buscavel-item"><img src="img/G01_relacoes_tabelas.png" alt="Mapa de relações entre as tabelas" loading="lazy"><figcaption>Mapa de relações (hotel_id é o centro)</figcaption></figure>
+      <figure class="cartao figura buscavel-item"><img src="img/diagrama_er.png" alt="Diagrama ER do banco MySQL" loading="lazy"><figcaption>Diagrama ER do banco MySQL (PK, FK e cardinalidades)</figcaption></figure>
+    </section>
+  </div>
+
+  <!-- ================= Galeria de gráficos ================= -->
+  <div class="aba" data-aba="graficos" hidden>
+    <header class="pagina-intro"><h1>Gráficos e análises</h1><p>Cada gráfico do relatório com a pergunta que responde, o que mostra e o que fazer a partir dele.</p></header>
+    <div class="chips" id="grupos" role="group" aria-label="Filtrar por assunto"></div>
+    <section class="galeria" id="galeria"></section>
+    <p class="sem-resultado vazio" hidden>Nenhum gráfico corresponde à pesquisa.</p>
+  </div>
+
+  <!-- ================= Cálculos ================= -->
+  <div class="aba" data-aba="calculos" hidden>
+    <header class="pagina-intro"><h1>Cálculos</h1><p>As fórmulas usadas no painel e no notebook, escritas em português.</p></header>
+    <div class="calculos">
+      <section class="grupo-calc">
+        <h2>Preço e mercado</h2>
+        <div class="linhas">
+          <article class="linha buscavel-item"><h3>MARS (diária adequada)</h3><div class="linha-corpo"><code>mediana(ADR dos concorrentes na noite) × posicionamento do hotel ÷ mediana(posicionamento dos concorrentes)</code><p>Concorrentes = mesma categoria, sem o próprio hotel. Faixa aceitável: MARS ± 6%. Reproduzido pelo programa em 100% das 10.192 noites.</p></div></article>
+          <article class="linha buscavel-item"><h3>Posição de preço</h3><div class="linha-corpo"><code>ADR ÷ MARS</code><p>1,00 = cobrou exatamente o MARS; 0,95 = 5% abaixo.</p></div></article>
+          <article class="linha buscavel-item"><h3>Regra de ação (subir, manter, baixar)</h3><div class="linha-corpo"><code>baixar se posição ≥ 1,12; subir se evento, reservas ≥ 0,70 e posição ≤ 1,02; subir se reservas ≥ 0,80 e posição ≤ 0,98; subir se reservas ≥ 0,72 e posição ≤ 0,92; baixar se reservas ≤ 0,54 e posição ≥ 1,00; baixar se reservas ≤ 0,62 e posição ≥ 1,06; senão manter</code><p>Programada em regra_acao(): bate com 97,0% dos rótulos (3% são ruído proposital do dataset).</p></div></article>
+          <article class="linha buscavel-item"><h3>RGI, ARI e MPI</h3><div class="linha-corpo"><code>RGI = RevPAR ÷ RevPAR dos concorrentes × 100</code><code>ARI = ADR ÷ ADR dos concorrentes × 100</code><code>MPI = ocupação ÷ ocupação dos concorrentes × 100</code><p>100 = empate com o grupo de concorrentes (mesma categoria). RGI ≈ ARI × MPI ÷ 100.</p></div></article>
+        </div>
+      </section>
+      <section class="grupo-calc">
+        <h2>Desempenho de cada hotel</h2>
+        <div class="linhas">
+          <article class="linha buscavel-item"><h3>RevPAR</h3><div class="linha-corpo"><code>receita de quartos ÷ quartos disponíveis</code><p>Receita por quarto, vendido ou não. Igual a ocupação × ADR.</p></div></article>
+          <article class="linha buscavel-item"><h3>ADR (diária média)</h3><div class="linha-corpo"><code>receita de quartos ÷ quartos vendidos</code><p>Quanto rendeu cada quarto vendido.</p></div></article>
+          <article class="linha buscavel-item"><h3>Ocupação</h3><div class="linha-corpo"><code>quartos vendidos ÷ quartos disponíveis</code><p>Quanto da casa foi vendida.</p></div></article>
+          <article class="linha buscavel-item"><h3>Média ponderada, não média de médias</h3><div class="linha-corpo"><code>ADR de um grupo = Σ receita ÷ Σ quartos vendidos</code><p>Por isso o ADR geral é US$ 224, e não US$ 207 (média simples das linhas diárias). Hotéis grandes pesam mais, como na vida real.</p></div></article>
+        </div>
+      </section>
+      <section class="grupo-calc">
+        <h2>Estatística e projeção</h2>
+        <div class="linhas">
+          <article class="linha buscavel-item"><h3>Projeção 2029</h3><div class="linha-corpo"><code>receita por dia 2028 × (1 + crescimento por dia 2027→2028) × dias do mês</code><p>Por dia, porque 2027 tem só 362 dias nos dados e 2028 tem 366.</p></div></article>
+          <article class="linha buscavel-item"><h3>Correlação de Pearson</h3><div class="linha-corpo"><code>r = cov(X, Y) ÷ (desvio(X) × desvio(Y))</code><p>De −1 a +1. Mede relação linear, não causa (pandas: df.corr()).</p></div></article>
+          <article class="linha buscavel-item"><h3>Frequências das notas</h3><div class="linha-corpo"><code>relativa = contagem ÷ total; acumulada = soma das relativas até a nota</code><p>pandas: value_counts() e cumsum(). 55,8% das avaliações têm 3★ ou menos.</p></div></article>
+        </div>
+      </section>
+      <section class="grupo-calc">
+        <h2>Ferramentas do trabalho</h2>
+        <div class="linhas">
+          <article class="linha buscavel-item"><h3>MySQL</h3><div class="linha-corpo"><p>CREATE TABLE com PRIMARY KEY, FOREIGN KEY e CHECK; JOIN, LEFT JOIN, GROUP BY, HAVING, CASE, RANK() OVER (PARTITION BY), UNION ALL.</p></div></article>
+          <article class="linha buscavel-item"><h3>Funções próprias</h3><div class="linha-corpo"><p>inspecionar_tabela(), verificar_relacao(), calcular_mars(), regra_acao(), recomendacao(), registrar(), tabela_md(), salvar_grafico().</p></div></article>
+          <article class="linha buscavel-item"><h3>Funções usadas (matplotlib)</h3><div class="linha-corpo"><p>subplots, bar/barh, plot, scatter, boxplot, imshow, axhline/axvline/axvspan, annotate/text, savefig.</p></div></article>
+          <article class="linha buscavel-item"><h3>Funções usadas (pandas)</h3><div class="linha-corpo"><p>read_json(lines=True), to_datetime, isna, explode, value_counts, cumsum, isin, merge, groupby/agg, median, corr, crosstab, pivot/unstack, apply, to_csv.</p></div></article>
+        </div>
+      </section>
+    </div>
+    <p class="sem-resultado vazio" hidden>Nenhum cálculo corresponde à pesquisa.</p>
+  </div>
+  </main>
+
+  <footer class="rodape">
+    <p><strong>Fonte:</strong> dataset <em>Nice Rooms: Hotel Revenue, MARS and Reviews</em> (CC BY 4.0), via
+      <a href="https://github.com/labeduc/trabalho-final" target="_blank" rel="noopener">labeduc/trabalho-final</a>.
+      <strong>Dados sintéticos:</strong> hotéis, cidade e números são fictícios. Conclusões valem só para Port Alder.</p>
+    <p id="gerado"></p>
+  </footer>
+
+  <!-- Chart.js 4.4.6 salvo localmente: o painel abre mesmo sem internet -->
+  <script src="lib/chart.umd.js"></script>
+  <script src="lib/hammer.min.js"></script>
+  <script src="lib/chartjs-plugin-zoom.min.js"></script>
+  <script src="dados.js"></script>
+  <script src="analises.js?v=1"></script>
+  <script src="script.js?v=2"></script>
+</body>
+</html>
